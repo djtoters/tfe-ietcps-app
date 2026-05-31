@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }} — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <nav class="small mb-1"><a href="{% url 'documents:list' %}">Documentation</a> / {{ document.title }}</nav>
+        <h1 class="h3 mb-1">{{ document.title }}</h1>
+        <span class="badge bg-info text-dark">{{ document.category.name }}</span>
+        {% if document.tags %}<span class="text-muted small">· {{ document.tags }}</span>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.can_edit %}<a href="{% url 'documents:update' document.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>{% endif %}
+        {% if user.is_admin_role %}<a href="{% url 'documents:delete' document.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>{% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3"><div class="card-header bg-white fw-semibold">Description</div><div class="card-body" style="white-space: pre-wrap;">{{ document.description|default:"—" }}</div></div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history"></i> Versions</div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light"><tr><th>Version</th><th>Fichier</th><th>Notes</th><th>Déposé par</th><th>Date</th></tr></thead>
+                    <tbody>
+                    {% for v in document.versions.all %}
+                        <tr>
+                            <td><span class="badge bg-secondary">v{{ v.version_label }}</span></td>
+                            <td>{% if v.file %}<a href="{{ v.file.url }}" target="_blank"><i class="bi bi-download"></i> {{ v.filename }}</a>{% else %}—{% endif %}</td>
+                            <td class="small">{{ v.notes|default:"—" }}</td>
+                            <td class="small">{{ v.uploaded_by.username|default:"—" }}</td>
+                            <td class="small">{{ v.uploaded_at|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                    {% empty %}<tr><td colspan="5" class="text-muted">Aucune version.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if user.can_edit %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-white fw-semibold">Ajouter une version</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'documents:add_version' document.pk %}" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    {% csrf_token %}
+                    <div class="col-md-2"><label class="form-label small mb-0">Version</label>{{ version_form.version_label }}</div>
+                    <div class="col-md-4"><label class="form-label small mb-0">Fichier</label>{{ version_form.file }}</div>
+                    <div class="col-md-4"><label class="form-label small mb-0">Notes</label>{{ version_form.notes }}</div>
+                    <div class="col-md-2 d-grid"><button class="btn btn-primary">Ajouter</button></div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Métadonnées</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Créé par</span><span>{{ document.created_by.username|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Créé le</span><span>{{ document.created_at|date:"d/m/Y" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Mots-clés</span><span>{{ document.tags|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Équipement lié</span><span>{% if document.related_equipment %}<a href="{{ document.related_equipment.get_absolute_url }}">{{ document.related_equipment.name }}</a>{% else %}—{% endif %}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Incident lié</span><span>{% if document.related_incident %}<a href="{{ document.related_incident.get_absolute_url }}">#{{ document.related_incident.id }}</a>{% else %}—{% endif %}</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

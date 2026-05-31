@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Modifier le document{% else %}Nouveau document{% endif %} — InfraOps{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">{% if form.instance.pk %}Modifier le document{% else %}Nouveau document{% endif %}</h1>
+<div class="card shadow-sm"><div class="card-body">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+        <a href="{% url 'documents:list' %}" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load incident_extras %}
+{% block title %}Services — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-hdd-stack"></i> Services</h1>
+    {% if user.can_edit %}<a href="{% url 'inventory:service_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau service</a>{% endif %}
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Nom</th><th>Type</th><th>Site</th><th>Criticité</th><th>Statut</th></tr></thead>
+            <tbody>
+            {% for svc in services %}
+                <tr>
+                    <td><a href="{{ svc.get_absolute_url }}">{{ svc.name }}</a></td>
+                    <td>{{ svc.get_service_type_display }}</td>
+                    <td>{{ svc.get_site_display }}</td>
+                    <td>{{ svc|criticality_badge }}</td>
+                    <td>{{ svc.get_status_display }}</td>
+                </tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Aucun service.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

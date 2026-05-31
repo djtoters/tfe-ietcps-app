@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load incident_extras humanize %}
+{% block title %}Tableau de bord — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Tableau de bord</h1>
+        <p class="text-muted mb-0">Vue synthétique de l'exploitation de l'infrastructure hybride Maison ↔ Azure</p>
+    </div>
+    {% if user.can_edit %}
+    <a href="{% url 'incidents:incident_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvel incident</a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Incidents ouverts</div>
+                <div class="kpi-value">{{ open_incidents_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card kpi-danger shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Incidents critiques</div>
+                <div class="kpi-value text-danger">{{ critical_incidents_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card kpi-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Non assignés</div>
+                <div class="kpi-value text-warning">{{ unassigned_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card kpi-success shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Résolus</div>
+                <div class="kpi-value text-success">{{ resolved_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-bar-chart"></i> Incidents par statut</div>
+            <ul class="list-group list-group-flush">
+                {% for row in incidents_by_status %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.label }}</span><span class="badge bg-secondary rounded-pill">{{ row.total }}</span>
+                </li>
+                {% empty %}<li class="list-group-item text-muted">Aucun incident.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-tags"></i> Incidents par catégorie</div>
+            <ul class="list-group list-group-flush">
+                {% for row in incidents_by_category %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ row.category__name }}</span><span class="badge bg-secondary rounded-pill">{{ row.total }}</span>
+                </li>
+                {% empty %}<li class="list-group-item text-muted">Aucun incident.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-hdd-network"></i> Inventaire</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2"><span>Équipements</span><strong>{{ equipment_count }}</strong></div>
+                <div class="d-flex justify-content-between mb-2"><span>Services</span><strong>{{ service_count }}</strong></div>
+                <div class="d-flex justify-content-between mb-2"><span>Problèmes ouverts</span><strong>{{ open_problems_count }}</strong></div>
+                <hr>
+                <div class="text-muted small mb-1">Équipements critiques</div>
+                {% for eq in critical_equipments %}
+                <a href="{{ eq.get_absolute_url }}" class="d-block small">{{ eq.name }} {{ eq|criticality_badge }}</a>
+                {% empty %}<span class="text-muted small">Aucun.</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span><i class="bi bi-clock-history"></i> Derniers incidents</span>
+                <a href="{% url 'incidents:incident_list' %}" class="small">Tout voir</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 align-middle">
+                    <tbody>
+                    {% for inc in recent_incidents %}
+                        <tr>
+                            <td><a href="{{ inc.get_absolute_url }}">#{{ inc.id }} {{ inc.title }}</a></td>
+                            <td>{{ inc|priority_badge }}</td>
+                            <td>{{ inc|status_badge }}</td>
+                            <td class="text-muted small">{{ inc.created_at|naturaltime }}</td>
+                        </tr>
+                    {% empty %}<tr><td class="text-muted">Aucun incident.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-exclamation-octagon text-warning"></i> Éléments nécessitant une action</div>
+            <ul class="list-group list-group-flush">
+                {% for inc in action_needed %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{{ inc.get_absolute_url }}">#{{ inc.id }} {{ inc.title }}</a>
+                    <span>{{ inc|priority_badge }} <span class="badge bg-light text-dark">non assigné</span></span>
+                </li>
+                {% empty %}<li class="list-group-item text-muted">Rien à traiter dans l'immédiat. 👍</li>{% endfor %}
+            </ul>
+            <div class="card-header bg-white fw-semibold border-top"><i class="bi bi-journal-text"></i> Derniers documents</div>
+            <ul class="list-group list-group-flush">
+                {% for doc in recent_documents %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{{ doc.get_absolute_url }}">{{ doc.title }}</a>
+                    <span class="text-muted small">{{ doc.category.name }}</span>
+                </li>
+                {% empty %}<li class="list-group-item text-muted">Aucun document.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

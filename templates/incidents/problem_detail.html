@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load incident_extras %}
+{% block title %}Problème #{{ problem.id }} — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <nav class="small mb-1"><a href="{% url 'incidents:problem_list' %}">Problèmes</a> / #{{ problem.id }}</nav>
+        <h1 class="h3 mb-1">{{ problem.title }}</h1>
+        <span class="badge bg-secondary">{{ problem.get_status_display }}</span>
+    </div>
+    {% if user.can_edit %}<a href="{% url 'incidents:problem_update' problem.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>{% endif %}
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3"><div class="card-header bg-white fw-semibold">Description</div><div class="card-body" style="white-space: pre-wrap;">{{ problem.description }}</div></div>
+        <div class="card shadow-sm mb-3"><div class="card-header bg-white fw-semibold">Cause probable</div><div class="card-body" style="white-space: pre-wrap;">{{ problem.probable_cause|default:"—" }}</div></div>
+        <div class="row g-3">
+            <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Solution de contournement</div><div class="card-body" style="white-space: pre-wrap;">{{ problem.workaround|default:"—" }}</div></div></div>
+            <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Solution définitive</div><div class="card-body" style="white-space: pre-wrap;">{{ problem.permanent_solution|default:"—" }}</div></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Incidents rattachés ({{ problem.incidents.count }})</div>
+            <ul class="list-group list-group-flush">
+                {% for inc in problem.incidents.all %}
+                <li class="list-group-item d-flex justify-content-between"><a href="{{ inc.get_absolute_url }}">#{{ inc.id }} {{ inc.title }}</a>{{ inc|status_badge }}</li>
+                {% empty %}<li class="list-group-item text-muted">Aucun incident rattaché.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

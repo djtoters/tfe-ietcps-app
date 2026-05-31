@@ -1,0 +1,97 @@
+:root {
+    --io-dark: #0f2540;
+    --io-accent: #0d6efd;
+}
+
+body {
+    background-color: #f4f6f9;
+}
+
+.app-navbar {
+    background-color: var(--io-dark);
+}
+
+.app-sidebar {
+    background-color: #fff;
+    min-height: calc(100vh - 56px);
+    border-right: 1px solid #e3e7ee;
+}
+
+.app-sidebar .nav-link {
+    color: #33415c;
+    border-radius: .4rem;
+    margin-bottom: .15rem;
+    padding: .5rem .75rem;
+}
+
+.app-sidebar .nav-link:hover {
+    background-color: #eef3fb;
+}
+
+.app-sidebar .nav-link.active {
+    background-color: var(--io-accent);
+    color: #fff;
+}
+
+.kpi-card {
+    border: none;
+    border-left: 4px solid var(--io-accent);
+    border-radius: .6rem;
+}
+
+.kpi-card .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.kpi-card.kpi-danger { border-left-color: #dc3545; }
+.kpi-card.kpi-warning { border-left-color: #fd7e14; }
+.kpi-card.kpi-success { border-left-color: #198754; }
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f2540 0%, #1d4e89 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 1rem;
+}
+
+.badge-prio-LOW { background-color: #6c757d; }
+.badge-prio-MEDIUM { background-color: #0d6efd; }
+.badge-prio-HIGH { background-color: #fd7e14; }
+.badge-prio-CRITICAL { background-color: #dc3545; }
+
+.badge-status-NEW { background-color: #0dcaf0; color: #000; }
+.badge-status-IN_PROGRESS { background-color: #0d6efd; }
+.badge-status-ON_HOLD { background-color: #6c757d; }
+.badge-status-RESOLVED { background-color: #198754; }
+.badge-status-CLOSED { background-color: #212529; }
+
+.timeline {
+    list-style: none;
+    padding-left: 1rem;
+    border-left: 2px solid #dee2e6;
+}
+
+.timeline li {
+    margin-bottom: .75rem;
+    padding-left: .75rem;
+    position: relative;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.45rem;
+    top: .35rem;
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+    background-color: var(--io-accent);
+}

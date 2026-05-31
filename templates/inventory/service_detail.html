@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load incident_extras %}
+{% block title %}{{ service.name }} — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <nav class="small mb-1"><a href="{% url 'inventory:service_list' %}">Services</a> / {{ service.name }}</nav>
+        <h1 class="h3 mb-1">{{ service.name }} {{ service|criticality_badge }}</h1>
+        <span class="text-muted">{{ service.get_service_type_display }} · {{ service.get_site_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.can_edit %}<a href="{% url 'inventory:service_update' service.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>{% endif %}
+        {% if user.is_admin_role %}<a href="{% url 'inventory:service_delete' service.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>{% endif %}
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Description</div><div class="card-body" style="white-space: pre-wrap;">{{ service.description|default:"—" }}</div></div>
+        <div class="card shadow-sm mt-3"><div class="card-header bg-white fw-semibold">Statut</div><div class="card-body">{{ service.get_status_display }}</div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3"><div class="card-header bg-white fw-semibold">Équipements porteurs</div>
+            <ul class="list-group list-group-flush">
+                {% for eq in service.equipments.all %}<li class="list-group-item"><a href="{{ eq.get_absolute_url }}">{{ eq.name }}</a></li>
+                {% empty %}<li class="list-group-item text-muted">Aucun.</li>{% endfor %}
+            </ul>
+        </div>
+        <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Incidents liés</div>
+            <ul class="list-group list-group-flush">
+                {% for inc in service.incidents.all|slice:":15" %}<li class="list-group-item d-flex justify-content-between"><a href="{{ inc.get_absolute_url }}">#{{ inc.id }} {{ inc.title }}</a>{{ inc|status_badge }}</li>
+                {% empty %}<li class="list-group-item text-muted">Aucun incident.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

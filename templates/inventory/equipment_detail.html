@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load incident_extras %}
+{% block title %}{{ equipment.name }} — InfraOps{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <nav class="small mb-1"><a href="{% url 'inventory:equipment_list' %}">Équipements</a> / {{ equipment.name }}</nav>
+        <h1 class="h3 mb-1">{{ equipment.name }} {{ equipment|criticality_badge }}</h1>
+        <span class="text-muted">{{ equipment.get_equipment_type_display }} · {{ equipment.get_site_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.can_edit %}<a href="{% url 'inventory:equipment_update' equipment.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>{% endif %}
+        {% if user.is_admin_role %}<a href="{% url 'inventory:equipment_delete' equipment.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>{% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Caractéristiques</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Adresse IP</span><span>{{ equipment.ip_address|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">VLAN / sous-réseau</span><span>{{ equipment.vlan|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Rôle</span><span>{{ equipment.role|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Système</span><span>{{ equipment.operating_system|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Localisation</span><span>{{ equipment.location|default:"—" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Statut</span><span>{{ equipment.get_status_display }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Ajouté le</span><span>{{ equipment.date_added|date:"d/m/Y" }}</span></li>
+            </ul>
+        </div>
+        {% if equipment.notes %}
+        <div class="card shadow-sm mt-3"><div class="card-header bg-white fw-semibold">Remarques techniques</div><div class="card-body" style="white-space: pre-wrap;">{{ equipment.notes }}</div></div>
+        {% endif %}
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Services hébergés</div>
+            <ul class="list-group list-group-flush">
+                {% for svc in equipment.services.all %}<li class="list-group-item"><a href="{{ svc.get_absolute_url }}">{{ svc.name }}</a> <span class="text-muted small">({{ svc.get_service_type_display }})</span></li>
+                {% empty %}<li class="list-group-item text-muted">Aucun service associé.</li>{% endfor %}
+            </ul>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Incidents liés</div>
+            <ul class="list-group list-group-flush">
+                {% for inc in equipment.incidents.all|slice:":15" %}<li class="list-group-item d-flex justify-content-between"><a href="{{ inc.get_absolute_url }}">#{{ inc.id }} {{ inc.title }}</a>{{ inc|status_badge }}</li>
+                {% empty %}<li class="list-group-item text-muted">Aucun incident.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

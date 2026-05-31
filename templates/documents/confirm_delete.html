@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Confirmer la suppression — InfraOps{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-danger" style="max-width: 560px;">
+    <div class="card-header bg-danger text-white">Confirmer la suppression</div>
+    <div class="card-body">
+        <p>Supprimer le document <strong>{{ object }}</strong> et toutes ses versions ? Cette action est irréversible.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
